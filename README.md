@@ -1,5 +1,7 @@
 # language-model-from-scratch
 
+[![tests](https://github.com/JahnaviRavipudi/language-model-from-scratch/actions/workflows/tests.yml/badge.svg)](https://github.com/JahnaviRavipudi/language-model-from-scratch/actions/workflows/tests.yml)
+
 A decoder-only Transformer language model built from scratch in PyTorch, trained on a TinyStories subset with a byte-level BPE tokenizer implemented from the ground up. Hits ~3.0 validation loss and well below 100 public-tail perplexity.
 
 Built as part of graduate coursework in machine learning at UIUC.
@@ -80,6 +82,15 @@ python -m transformer_lm.serve \
   --max-new-tokens 80 --temperature 0.7 --top-k 20
 ```
 
+## Tests
+
+```bash
+pip install torch pytest
+pytest -q
+```
+
+The tests check that the tokenizer round-trips any UTF-8 text and trains deterministically, that changing a future token never changes earlier logits (the causal mask works), that the hand-written loss matches `F.cross_entropy`, that generation is reproducible and runs past the context length, that a tiny model can overfit a short sequence, and that checkpoints save and load exactly. They run automatically on every push and pull request.
+
 ## Repo structure
 
 ```
@@ -94,6 +105,9 @@ transformer_lm/
 ├── check_perplexity.py   # local perplexity sanity check
 └── artifacts/
     └── tokenizer.json    # learned merges (checkpoint regenerated via run_train)
+tests/
+├── test_tokenizer.py     # round-trip, determinism, save/load
+└── test_model.py         # causal mask, loss, generation, overfit, checkpoints
 ```
 
 ## Notes
